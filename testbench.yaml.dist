@@ -1,0 +1,2 @@
+providers:
+  - Bretterer\LaravelHashId\LaravelHashIdServiceProvider

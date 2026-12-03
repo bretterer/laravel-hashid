@@ -1,0 +1,5 @@
+parameters:
+    level: 8
+    paths:
+        - foreign-hash-id-migration.php
+    tmpDir: ../../../build/phpstan-fixtures
