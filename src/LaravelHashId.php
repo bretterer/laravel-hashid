@@ -6,6 +6,16 @@ use Closure;
 
 class LaravelHashId
 {
+    /**
+     * Length of a generated hashId, excluding any prefix.
+     */
+    public const DEFAULT_LENGTH = 16;
+
+    /**
+     * Separator between a prefix and the hashId, as in "usr_XXXXXXXXXXXXXXXX".
+     */
+    public const PREFIX_SEPARATOR = '_';
+
     protected static ?Closure $customFactory = null;
 
     protected static ?array $sequence = null;
@@ -17,7 +27,7 @@ class LaravelHashId
      *
      * @param  int  $length  Length of the hashId (default: 16)
      */
-    public function generate(int $length = 16): string
+    public function generate(int $length = self::DEFAULT_LENGTH): string
     {
         if (static::$sequence !== null) {
             return static::nextInSequence();
@@ -44,7 +54,7 @@ class LaravelHashId
      *
      * @param  string|int  $value
      */
-    public function generateFromValue($value, ?string $salt = null, int $length = 16): string
+    public function generateFromValue($value, ?string $salt = null, int $length = self::DEFAULT_LENGTH): string
     {
         $salt = $salt ?? bin2hex(random_bytes(8));
         $hash = hash('sha256', $salt.$value, true);
@@ -60,6 +70,18 @@ class LaravelHashId
         }
 
         return $hashId;
+    }
+
+    /**
+     * Column length needed to store a hashId, including its prefix and separator.
+     */
+    public static function columnLength(?string $prefix = null, int $length = self::DEFAULT_LENGTH): int
+    {
+        if ($prefix === null || $prefix === '') {
+            return $length;
+        }
+
+        return strlen($prefix) + strlen(self::PREFIX_SEPARATOR) + $length;
     }
 
     /**

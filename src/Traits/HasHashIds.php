@@ -18,7 +18,7 @@ trait HasHashIds
 
     public function hashIdLength(): int
     {
-        return 16;
+        return LaravelHashId::DEFAULT_LENGTH;
     }
 
     /**
@@ -28,7 +28,7 @@ trait HasHashIds
     {
         $hashId = (new LaravelHashId)->generate($this->hashIdLength());
 
-        return empty($this->idPrefix()) ? $hashId : $this->idPrefix().'_'.$hashId;
+        return empty($this->idPrefix()) ? $hashId : $this->idPrefix().LaravelHashId::PREFIX_SEPARATOR.$hashId;
     }
 
     /**
@@ -40,7 +40,7 @@ trait HasHashIds
             return false;
         }
 
-        $value = collect(explode('_', $value))->last();
+        $value = collect(explode(LaravelHashId::PREFIX_SEPARATOR, $value))->last();
 
         $length = $this->hashIdLength();
 

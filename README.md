@@ -67,8 +67,25 @@ class PrefixedUser extends Model {
 }
 
 $user = PrefixedUser::create(['name' => 'Dave']);
-echo $user->id; // usr_XXXXXXXXXXXXXXX
+echo $user->id; // usr_XXXXXXXXXXXXXXXX
 ```
+
+A prefixed id is longer than 16 characters, so size its columns with the same prefix. Every column macro takes an optional `prefix` argument and adds the prefix and separator to the length (`usr` + `_` + 16 = 20):
+
+```php
+Schema::create('prefixed_users', function ($table) {
+	$table->hashId(prefix: 'usr')->primary();          // char(20)
+});
+
+Schema::create('posts', function ($table) {
+	$table->hashId()->primary();                        // char(16)
+	$table->foreignHashId('user_id', prefix: 'usr')     // char(20)
+		->constrained('prefixed_users');
+	$table->hashIdMorphs('commentable', prefix: 'cmt'); // commentable_id char(20)
+});
+```
+
+`hashIdMorphs` and `nullableHashIdMorphs` also take a `length` argument. `LaravelHashId::columnLength('usr')` returns the length if you need it elsewhere, and `LaravelHashId::DEFAULT_LENGTH` and `LaravelHashId::PREFIX_SEPARATOR` hold the defaults the generator uses.
 
 ### 5. HashId Generator
 
