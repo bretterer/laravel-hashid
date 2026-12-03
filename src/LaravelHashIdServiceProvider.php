@@ -21,7 +21,7 @@ class LaravelHashIdServiceProvider extends ServiceProvider
     {
         Blueprint::macro('hashId', fn (string $column = 'id', int $length = 16): ColumnDefinition => $this->char($column, $length));
 
-        Blueprint::macro('foreignHashId', fn (string $column, int $length = 16): ColumnDefinition =>
+        Blueprint::macro('foreignHashId', fn (string $column, int $length = 16): ForeignIdColumnDefinition =>
             /** @phpstan-ignore-next-line */
             $this->addColumnDefinition(new ForeignIdColumnDefinition($this, [
                 'type' => 'char',
