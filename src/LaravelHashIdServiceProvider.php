@@ -19,14 +19,17 @@ class LaravelHashIdServiceProvider extends ServiceProvider
 
     protected function registerBlueprintMacros(): void
     {
-        Blueprint::macro('hashId', fn (string $column = 'id', int $length = 16): ColumnDefinition => $this->char($column, $length));
+        Blueprint::macro('hashId', function (string $column = 'id', int $length = LaravelHashId::DEFAULT_LENGTH, ?string $prefix = null): ColumnDefinition {
+            /** @var Blueprint $this */
+            return $this->char($column, LaravelHashId::columnLength($prefix, $length));
+        });
 
-        Blueprint::macro('foreignHashId', function (string $column, int $length = 16): ForeignIdColumnDefinition {
+        Blueprint::macro('foreignHashId', function (string $column, int $length = LaravelHashId::DEFAULT_LENGTH, ?string $prefix = null): ForeignIdColumnDefinition {
             /** @var Blueprint $this */
             $definition = new ForeignIdColumnDefinition($this, [
                 'type' => 'char',
                 'name' => $column,
-                'length' => $length,
+                'length' => LaravelHashId::columnLength($prefix, $length),
             ]);
 
             $this->addColumnDefinition($definition);
@@ -34,24 +37,24 @@ class LaravelHashIdServiceProvider extends ServiceProvider
             return $definition;
         });
 
-        Blueprint::macro('hashIdMorphs', function (string $name, ?string $indexName = null) {
+        Blueprint::macro('hashIdMorphs', function (string $name, ?string $indexName = null, int $length = LaravelHashId::DEFAULT_LENGTH, ?string $prefix = null): void {
             /** @var Blueprint $this */
             $this->string("{$name}_type");
-            $this->char("{$name}_id", 16);
+            $this->char("{$name}_id", LaravelHashId::columnLength($prefix, $length));
             $this->index(["{$name}_type", "{$name}_id"], $indexName);
         });
 
-        Blueprint::macro('nullableHashIdMorphs', function (string $name, ?string $indexName = null) {
+        Blueprint::macro('nullableHashIdMorphs', function (string $name, ?string $indexName = null, int $length = LaravelHashId::DEFAULT_LENGTH, ?string $prefix = null): void {
             /** @var Blueprint $this */
             $this->string("{$name}_type")->nullable();
-            $this->char("{$name}_id", 16)->nullable();
+            $this->char("{$name}_id", LaravelHashId::columnLength($prefix, $length))->nullable();
             $this->index(["{$name}_type", "{$name}_id"], $indexName);
         });
     }
 
     protected function registerStrMacros(): void
     {
-        Str::macro('hashId', fn (int $length = 16): string => (new LaravelHashId)->generate($length));
+        Str::macro('hashId', fn (int $length = LaravelHashId::DEFAULT_LENGTH): string => (new LaravelHashId)->generate($length));
 
         Str::macro('isHashId', fn (string $value, ?int $length = null): bool => LaravelHashId::isValid($value, $length));
     }

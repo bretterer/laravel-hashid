@@ -12,6 +12,9 @@ return new class extends Migration
             $table->hashId()->primary();
             $table->foreignHashId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignHashId('editor_id', 20)->nullable()->references('id')->on('users')->nullOnDelete();
+            $table->foreignHashId('member_id', prefix: 'mbr')->constrained('members')->cascadeOnDelete();
+            $table->hashIdMorphs('commentable', prefix: 'cmt');
+            $table->nullableHashIdMorphs('taggable', 'taggable_index', 12);
         });
     }
 };
