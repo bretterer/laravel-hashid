@@ -2,6 +2,26 @@
 
 All notable changes to `:package_name` will be documented in this file.
 
+## v0.4.0 - 2026-12-03
+
+### Breaking
+
+- **Dropped Laravel 11 support.** The package now requires Laravel `^12.8` or `^13.0`. Every Laravel 11 release has open security advisories and no longer receives fixes (#14)
+
+### Added
+
+- **Prefix-aware column lengths** — `hashId`, `foreignHashId`, `hashIdMorphs` and `nullableHashIdMorphs` take an optional `prefix` argument that sizes the column for prefixed ids: `$table->foreignHashId('user_id', prefix: 'usr')->constrained()` creates a `char(20)` column (#12)
+- `hashIdMorphs` and `nullableHashIdMorphs` take a `length` argument instead of a hard-coded 16 (#12)
+- `LaravelHashId::DEFAULT_LENGTH`, `LaravelHashId::PREFIX_SEPARATOR` and `LaravelHashId::columnLength(?string $prefix, int $length)` (#12)
+- **PHPStan stub for the Blueprint macros**, loaded automatically with `phpstan/extension-installer` (or include `vendor/bretterer/laravel-hashid/extension.neon`), so chained calls type-check without annotations in your app (#13)
+
+### Fixed
+
+- `foreignHashId()` declared a `ColumnDefinition` return type but returns a `ForeignIdColumnDefinition`, so static analysis reported `->constrained()`, `->references()`, `->cascadeOnDelete()` etc. as undefined. The type is narrowed, so existing code is unaffected (#11)
+- README `foreignHashId` example used arguments the macro doesn't accept (#11)
+
+**Full Changelog**: https://github.com/bretterer/laravel-hashid/compare/v0.3.1...v0.4.0
+
 ## v0.3.1 - 2026-03-25
 
 ### Fixed
