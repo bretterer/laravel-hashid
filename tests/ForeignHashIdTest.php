@@ -101,4 +101,18 @@ describe('foreignHashId', function () {
 
         expect($process->getExitCode())->toBe(0, $process->getOutput().$process->getErrorOutput());
     });
+
+    it('is declared by the shipped PHPStan stub when Larastan cannot discover the macros', function () {
+        $workingPath = __DIR__.'/Fixtures/PHPStan/without-macros';
+        $config = $workingPath.'/phpstan.fixture.neon';
+        $phpstan = dirname(__DIR__).'/vendor/bin/phpstan';
+
+        (new Process([$phpstan, 'clear-result-cache', '-c', $config, '-q'], $workingPath))->mustRun();
+
+        // Run from a directory whose bootstrap/app.php doesn't register the package provider.
+        $process = new Process([$phpstan, 'analyse', '-c', $config, '--no-progress', '--error-format=raw'], $workingPath);
+        $process->setTimeout(120)->run();
+
+        expect($process->getExitCode())->toBe(0, $process->getOutput().$process->getErrorOutput());
+    });
 });

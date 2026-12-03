@@ -97,6 +97,19 @@ $hashId = $generator->generate(16); // Random HashId
 $hashIdFromValue = $generator->generateFromValue('value', 'salt', 16); // HashId from value
 ```
 
+## Static Analysis
+
+The package ships a PHPStan stub declaring the Blueprint macros (`hashId()` returns a `ColumnDefinition`, `foreignHashId()` a `ForeignIdColumnDefinition`, and so on), so chained calls like `->constrained()` type-check without annotations in your app.
+
+With [`phpstan/extension-installer`](https://github.com/phpstan/extension-installer) it is loaded automatically. Otherwise, include it in your `phpstan.neon`:
+
+```neon
+includes:
+    - vendor/bretterer/laravel-hashid/extension.neon
+```
+
+For IDE autocompletion, [Laravel IDE Helper](https://github.com/barryvdh/laravel-ide-helper)'s `php artisan ide-helper:generate` picks up the macros.
+
 ## Testing
 
 ```bash
