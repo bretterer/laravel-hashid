@@ -1,0 +1,11 @@
+<?php
+
+namespace Illuminate\Database\Schema;
+
+/**
+ * @method ColumnDefinition hashId(string $column = 'id', int $length = 16, ?string $prefix = null)
+ * @method ForeignIdColumnDefinition foreignHashId(string $column, int $length = 16, ?string $prefix = null)
+ * @method void hashIdMorphs(string $name, ?string $indexName = null, int $length = 16, ?string $prefix = null)
+ * @method void nullableHashIdMorphs(string $name, ?string $indexName = null, int $length = 16, ?string $prefix = null)
+ */
+class Blueprint {}

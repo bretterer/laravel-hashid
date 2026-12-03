@@ -65,6 +65,11 @@
             "aliases": {
                 "LaravelHashId": "Bretterer\\LaravelHashId\\Facades\\LaravelHashId"
             }
+        },
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
         }
     },
     "minimum-stability": "dev",
